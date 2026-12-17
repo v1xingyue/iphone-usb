@@ -9,14 +9,14 @@
 需要 macOS、[uv](https://docs.astral.sh/uv/) 和可传输数据的 USB 线。需要 Python 3.12 或更高版本，uv 可管理 Python。首版在 macOS 上验证；不声明支持 Windows。
 
 ```sh
-uv tool install --python 3.12 'git+https://github.com/v1xingyue/iphone-usb.git@v0.1.0'
+uv tool install --python 3.12 'git+https://github.com/v1xingyue/iphone-usb.git@v0.2.0'
 iphone-usb --help
 ```
 
 不安装，直接运行：
 
 ```sh
-uvx --python 3.12 --from 'git+https://github.com/v1xingyue/iphone-usb.git@v0.1.0' iphone-usb devices
+uvx --python 3.12 --from 'git+https://github.com/v1xingyue/iphone-usb.git@v0.2.0' iphone-usb devices
 ```
 
 ## 检测与连接
@@ -86,6 +86,24 @@ iphone-usb disk-usage '/Volumes/MyDisk' --json --report './disk-usage.json'
 ```
 
 按根目录项目统计文件内容字节数和实际分配字节数，包括 `.Trashes` 等隐藏目录。不会跟随符号链接或进入其他挂载盘，也不删除文件。读取错误会列入 JSON，并以退出码 2 表示不完整结果。大量小文件可能明显放大 ExFAT 的实际占用；删除但尚未清空的废纸篓也仍占空间。占用分析不是硬盘健康或文件系统完整性检查，统计时增删文件会影响结果。其他错误退出码为 1，中断为 130。
+
+## 给 Agent 使用
+
+仓库包含 [iphone-usb skill](skills/iphone-usb/SKILL.md)，支持自动匹配相关任务，也可用 `$iphone-usb` 显式调用。
+
+安装 CLI 后，克隆仓库并安装 skill（已存在同名 skill 时先检查，避免覆盖）：
+
+```sh
+git clone https://github.com/v1xingyue/iphone-usb.git
+mkdir -p ~/.codex/skills
+cp -R iphone-usb/skills/iphone-usb ~/.codex/skills/iphone-usb
+```
+
+使用 `~/.agents/skills` 的 Agent，可将 skill 安装到该目录。重新打开会话以刷新技能发现。例如：
+
+> 使用 $iphone-usb 检查连接的 iPhone，先读取基带和 SIM 状态。
+
+> 使用 $iphone-usb 将手机备份到我指定的移动硬盘，并打开带预计完成时间的进度页面。
 
 ## 开发
 

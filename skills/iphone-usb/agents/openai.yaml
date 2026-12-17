@@ -1,0 +1,4 @@
+interface:
+  display_name: "iPhone USB 助手"
+  short_description: "通过 USB 检测 iPhone、备份到移动硬盘并查看实时进度"
+  default_prompt: "使用 $iphone-usb 检查连接的 iPhone，并按我的要求执行检测或备份。"

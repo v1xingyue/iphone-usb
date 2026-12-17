@@ -1,71 +1,64 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>iPhone 备份进度</title>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>iPhone USB · 备份控制台</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f5f7;color:#18202b;
-font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;
-display:grid;place-items:center;padding:24px}main{width:min(100%,640px);background:white;
-padding:40px;border-radius:26px;box-shadow:0 15px 60px #14233b0b}
-h1{font-size:24px;margin:0 0 28px}#percent{font-size:76px;letter-spacing:-4px;
-font-weight:650;font-variant-numeric:tabular-nums;line-height:1.2}
-progress{width:100%;height:15px;accent-color:#1674ea;margin:22px 0}
-#state{font-size:18px;font-weight:600}#notice{color:#9b5700;line-height:1.6}
-dl{display:grid;grid-template-columns:100px 1fr;gap:16px 12px;margin:28px 0;
-font-size:14px}dt{color:#667080}dd{margin:0;overflow-wrap:anywhere}
-footer{border-top:1px solid #e9edf1;padding-top:20px;color:#667080;font-size:13px;
-line-height:1.7}button{background:#edf3fc;color:#155fc4;border:0;border-radius:9px;
-padding:9px 14px;cursor:pointer;margin-top:14px}small{display:block;color:#667080;
-margin-top:10px}.error{color:#b42318}
-@media(max-width:480px){main{padding:26px}#percent{font-size:64px}}
+:root{--bg:#090d12;--panel:#111820;--border:#25313b;--text:#edf5f4;--muted:#99a8b5;--accent:#91f9d0;--cyan:#65dced;--orange:#ffb581}
+*{box-sizing:border-box}body{margin:0;color:var(--text);background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 18% 20%,#27544922,transparent 50%),radial-gradient(ellipse at 90% 75%,#18365a25,transparent 48%);z-index:-1}
+button{font:inherit;cursor:pointer}button:focus-visible{outline:2px solid var(--accent);outline-offset:5px}button:hover{border-color:#729d94;background:#1f2f33}button{transition:background .2s,border-color .2s}
+.shell{max-width:1200px;margin:auto;padding:28px 36px 22px}.topbar{display:flex;align-items:center;justify-content:space-between;padding-bottom:28px;border-bottom:1px solid var(--border)}.brand{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:650;letter-spacing:-.3px}.brand-icon{display:grid;place-items:center;width:35px;height:35px;border-radius:10px;background:#91f9d015;border:1px solid #91f9d03b;color:var(--accent)}svg.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.brand span{color:var(--muted);font-size:11px;font-weight:450;letter-spacing:2px;margin-left:14px}.toolbar{display:flex;align-items:center;gap:20px}.local{color:var(--muted);font-size:11px;letter-spacing:1px;display:flex;align-items:center;gap:7px}.local svg{width:14px}.refresh{border:1px solid var(--border);color:#c8d8df;background:#152029;border-radius:8px;padding:9px 12px;display:flex;align-items:center;gap:8px}.refresh svg{width:15px;height:15px}.refresh:disabled{cursor:wait;opacity:.55}
+.heading{display:flex;align-items:flex-end;justify-content:space-between;margin:34px 0 25px}.eyebrow{font-size:10px;color:var(--accent);letter-spacing:2.5px;font-weight:600;margin-bottom:10px}h1{font-size:30px;letter-spacing:-1px;margin:0 0 10px;font-weight:600}.subtitle{color:var(--muted);margin:0;line-height:1.7;font-size:13px}.live{display:flex;gap:8px;align-items:center;font-size:11px;letter-spacing:1.2px;color:var(--accent);border:1px solid #91f9d02d;border-radius:30px;padding:8px 12px;background:#91f9d008}.dot{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 9px currentColor}.live .dot{animation:breathe 2.8s ease-in-out infinite}
+.dashboard{display:grid;grid-template-columns:minmax(320px,1.1fr) minmax(340px,1fr);gap:18px}.panel{border:1px solid var(--border);border-radius:18px;background:linear-gradient(130deg,#151e25eb,#10171df2);overflow:hidden}.panel-label{color:#b3c1ca;font-size:11px;letter-spacing:1.6px;font-weight:550}.progress-panel{position:relative;grid-row:span 2;padding:23px 26px 20px;display:flex;flex-direction:column;align-items:center;background:radial-gradient(ellipse at 50% 40%,#24473725,transparent 65%),linear-gradient(135deg,#151e25,#10171d)}.panel-top{width:100%;display:flex;justify-content:space-between;align-items:center}.small-code{font:10px ui-monospace,SFMono-Regular,Menlo,monospace;color:#7f919f}.ring-wrap{position:relative;width:310px;height:310px;margin:12px 0 5px;display:grid;place-items:center}.ring-svg{position:absolute;width:100%;height:100%;overflow:visible;transform:rotate(-90deg)}.ring-track{stroke:#26343b;stroke-width:7;fill:none}.ring-ticks{stroke:#647c794f;stroke-width:1;fill:none;stroke-dasharray:.24 1.85}.ring-glow{stroke:var(--accent);stroke-width:13;fill:none;opacity:.12;filter:blur(6px)}.ring-value{stroke:url(#ringGradient);stroke-width:7;fill:none;stroke-linecap:round;transition:stroke-dashoffset .85s ease}.ring-core{position:relative;display:flex;align-items:center;flex-direction:column}.ring-core>svg{color:var(--accent);width:22px;height:22px;margin-bottom:12px}.percent-line{display:flex;align-items:baseline;gap:4px;font-variant-numeric:tabular-nums}#percent{font-size:70px;line-height:1.04;letter-spacing:-4px;font-weight:500}.percent-sign{font-size:25px;color:#a4b8b3;font-weight:300}.ring-caption{font-size:11px;color:var(--muted);margin-top:12px;letter-spacing:1px}.status-pill{display:flex;align-items:center;gap:8px;color:var(--accent);font-size:12px;min-height:20px}.progress-footer{border-top:1px solid var(--border);margin-top:24px;padding-top:19px;width:100%;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted)}.progress-footer strong{font-weight:500;color:#d8e5e6}.progress-footer .sep{color:#53636f;margin:0 8px}
+.time-panel{padding:23px 25px}.time-title{display:flex;align-items:center;justify-content:space-between}.time-title svg{color:var(--accent);width:18px;height:18px}.remaining{font-size:46px;font-weight:450;letter-spacing:-1.8px;font-variant-numeric:tabular-nums;margin-top:14px;line-height:1.3}.remaining small{font-size:18px;color:#c0ced4;letter-spacing:0}.eta-row{display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:15px;margin-top:17px;font-size:12px;color:var(--muted)}.eta-row strong{color:var(--accent);font:500 16px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.4px}.estimate{font-size:10px;line-height:1.6;color:#94a6b5;margin:10px 0 0;min-height:16px}
+.route-panel{padding:21px 25px;display:flex;align-items:center;gap:12px}.device-tile{width:42px;height:46px;flex:none;display:grid;place-items:center;background:#1e2b34;border:1px solid #33434e;border-radius:10px;color:#b7cbc9}.device-tile svg{width:23px;height:23px}.device-details{min-width:0;flex:1}.device-details strong{font-weight:550;font-size:12px;display:block;margin-bottom:6px}.device-details small{display:block;color:var(--muted);font-size:10px}.route-arrow{flex:none;display:flex;align-items:center;justify-content:center;color:var(--accent);width:40px;border-bottom:1px dashed #80a89b6b;height:1px;position:relative;margin:0 6px}.route-arrow:after{content:"";position:absolute;right:0;top:-3px;width:5px;height:5px;border-top:1px solid var(--accent);border-right:1px solid var(--accent);transform:rotate(45deg)}.disk-icon{color:var(--accent);background:#91f9d00a;border-color:#91f9d036}
+.lower{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:18px;margin-top:18px}.chart-panel{padding:22px 25px}.chart-head{display:flex;align-items:flex-start;justify-content:space-between}.chart-head h2,.details h2{font-size:13px;font-weight:550;margin:0 0 7px}.chart-head p{color:var(--muted);font-size:10px;margin:0}.speed{font:22px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--accent);line-height:1}.speed small{display:block;font-family:inherit;font-size:9px;color:var(--muted);margin-top:7px;text-align:right}.chart-body{height:123px;position:relative;margin-top:19px;padding-left:32px}.chart-svg{width:100%;height:100%;overflow:visible}.grid-line{stroke:#293640;stroke-width:1;stroke-dasharray:3 5}.graph-line{stroke:var(--accent);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.chart-label{position:absolute;left:0;color:#8d9daa;font:9px ui-monospace,monospace}.chart-label.top{top:0}.chart-label.bottom{bottom:0}.chart-empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:11px;pointer-events:none}.chart-axis{display:flex;justify-content:space-between;padding-left:32px;color:#899ca9;font:9px ui-monospace,monospace;margin-top:8px}
+.details{padding:22px 25px}.path-label{font-size:10px;color:var(--muted);margin:19px 0 8px}.path-box{background:#0c1319;border:1px solid #26313a;border-radius:8px;padding:10px 12px;color:#b6d4cf;font:10px/1.8 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;min-height:55px}.detail-bottom{display:flex;gap:15px;margin-top:14px;font-size:10px;color:var(--muted)}.detail-bottom span{display:flex;align-items:center;gap:5px}.detail-bottom svg{width:13px;height:13px;color:var(--accent)}
+.stages{display:grid;grid-template-columns:repeat(4,1fr);margin:24px 0 21px;padding:0 12px}.stage{position:relative;display:flex;align-items:center;gap:9px;color:#8496a4;font-size:11px}.stage:not(:last-child):after{content:"";height:1px;background:#2b3c45;position:absolute;left:110px;right:15px}.stage-num{height:23px;width:23px;border:1px solid #40515e;border-radius:50%;display:grid;place-items:center;font:10px ui-monospace,monospace;flex:none}.stage.active{color:var(--accent)}.stage.active .stage-num{border-color:var(--accent);background:#91f9d013;box-shadow:0 0 12px #91f9d011}.stage.done{color:#c5d8d5}.stage.done .stage-num{border-color:#528978;background:#91f9d014;color:var(--accent)}
+footer{border-top:1px solid var(--border);padding-top:18px;display:flex;justify-content:space-between;gap:15px;font-size:10px;color:#94a6b5;line-height:1.7}.footer-status{display:flex;align-items:center;gap:7px}.footer-status .dot{color:var(--accent);box-shadow:none;width:4px;height:4px}#notice{border:1px solid #9b6b3b77;background:#402b181f;border-radius:9px;padding:12px 15px;color:#ffc893;font-size:12px;line-height:1.7;margin:0 0 18px}#notice:empty{display:none}body[data-tone="error"]{--accent:#ffad9e;--cyan:#f4bcb3}body[data-tone="stale"]{--accent:#e8c990;--cyan:#d9c9a6}
+@keyframes breathe{50%{box-shadow:0 0 0 4px #91f9d015}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+@media(min-width:1500px){.shell{padding-top:42px}.heading{margin-top:40px}.ring-wrap{width:335px;height:335px}}
+@media(max-width:820px){.shell{padding:22px}.dashboard{grid-template-columns:1fr 1fr}.progress-panel{grid-row:span 2;padding:20px 15px}.ring-wrap{width:265px;height:265px}#percent{font-size:61px}.time-panel{padding:22px 18px}.remaining{font-size:35px}.route-panel{padding:18px 15px;gap:8px}.device-tile{width:30px;height:37px}.route-arrow{width:16px;margin:0 2px}.lower{grid-template-columns:1.2fr 1fr}.brand span{display:none}.stage:not(:last-child):after{left:100px;right:9px}}
+@media(max-width:600px){.shell{padding:18px 16px}.topbar{padding-bottom:20px}.toolbar{gap:10px}.local{display:none}.heading{margin:26px 0 20px;align-items:center}h1{font-size:23px}.subtitle{font-size:11px}.live{font-size:9px;padding:7px 9px}.dashboard,.lower{grid-template-columns:minmax(0,1fr)}.progress-panel{grid-row:auto;padding:20px 24px}.ring-wrap{width:min(285px,100%);height:auto;aspect-ratio:1;margin:8px 0}.progress-footer{margin-top:20px}.time-panel{padding:22px 24px}.remaining{font-size:45px}.route-panel{padding:20px 24px;gap:14px}.device-tile{width:38px;height:43px}.route-arrow{width:45px}.lower{gap:15px}.stages{padding:0;gap:8px}.stage{flex-direction:column;gap:9px;font-size:10px}.stage:not(:last-child):after{left:calc(50% + 19px);right:calc(-50% + 12px);top:12px}footer{flex-direction:column;gap:6px}.chart-body{height:135px}.details{padding:22px 24px}}
+@media(max-width:380px){.route-panel{padding:18px;gap:8px}.route-arrow{width:22px}.device-tile{width:32px;height:38px}#percent{font-size:62px}}
 </style>
-<main><h1>iPhone 备份到移动硬盘</h1>
-<div id="percent">—</div><progress id="bar" max="100" value="0" aria-label="备份进度"></progress>
-<div id="state" role="status">正在读取进度…</div><p id="notice" role="status"></p>
-<dl><dt>运行时间</dt><dd id="elapsed">—</dd>
-<dt>预计剩余</dt><dd id="remaining">估算中…</dd>
-<dt>预计完成</dt><dd id="eta">估算中…</dd>
-<dt>估算依据</dt><dd id="estimate">—</dd>
-<dt>数据更新时间</dt><dd id="updated">—</dd>
-<dt>备份加密</dt><dd id="encryption">—</dd><dt>保存位置</dt><dd id="path">—</dd></dl>
-<footer>每 2 秒读取一次进度，备份任务约每 10～30 秒更新数据。<br>
-备份完成前，请保持 iPhone、硬盘连接，Mac 接电。<br>
-关闭此页面不会停止备份。
-<br><button id="refresh" type="button">立即刷新</button><small id="checked"></small></footer>
+</head>
+<body>
+<div class="shell">
+<header class="topbar"><div class="brand"><div class="brand-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="17" rx="3"/><path d="M10 6h4m-3 11h2m-8-7H3m18 0h-2"/></svg></div>iPhone USB<span>BACKUP CONTROL</span></div><div class="toolbar"><div class="local"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>LOCAL ONLY</div><button class="refresh" id="refresh" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5m-4-4a8 8 0 0 1 13-3l2 3M4 16l2 3a8 8 0 0 0 13-3"/></svg>刷新数据</button></div></header>
+<section class="heading"><div><div class="eyebrow">YOUR DATA. YOUR DRIVE.</div><h1 id="headline">正在读取备份状态</h1><p class="subtitle" id="subtitle">数据直接存入你的备份目录，进度在这里实时呈现。</p></div><div class="live"><i class="dot"></i><span id="live-text">CONNECTING</span></div></section>
+<p id="notice" role="status"></p>
+<main>
+<div class="dashboard">
+<section class="panel progress-panel" aria-label="整体备份进度"><div class="panel-top"><span class="panel-label">整体进度</span><span class="small-code">USB / LOCAL</span></div>
+<div class="ring-wrap"><svg class="ring-svg" viewBox="0 0 320 320" aria-hidden="true"><defs><linearGradient id="ringGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#65dced"/><stop offset="100%" stop-color="#a9ffd5"/></linearGradient></defs><circle class="ring-ticks" cx="160" cy="160" r="152" pathLength="100"/><circle class="ring-track" cx="160" cy="160" r="137"/><circle class="ring-glow" id="ring-glow" cx="160" cy="160" r="137" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/><circle class="ring-value" id="ring" cx="160" cy="160" r="137" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>
+<div class="ring-core"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg><div class="percent-line"><span id="percent">—</span><span class="percent-sign">%</span></div><span class="ring-caption">整体备份进度</span></div></div>
+<div class="status-pill" role="status"><i class="dot"></i><span id="state">正在建立状态连接</span></div>
+<div class="progress-footer"><span>已运行 <strong id="elapsed">—</strong></span><span id="mode">本地备份</span></div></section>
+<section class="panel time-panel"><div class="time-title"><span class="panel-label">预计剩余时间</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg></div><div class="remaining" id="remaining">估算中<small>…</small></div><div class="eta-row"><span>预计完成于</span><strong id="eta">—</strong></div><p class="estimate" id="estimate">收集进度样本后，动态更新完成时间。</p></section>
+<section class="panel route-panel" aria-label="备份数据流向"><div class="device-tile"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4m-3 14h2"/></svg></div><div class="device-details"><strong>iPhone</strong><small>USB 本地备份</small></div><div class="route-arrow" aria-hidden="true"></div><div class="device-tile disk-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M7 15h10m-9 3h.01m3 0h.01"/></svg></div><div class="device-details"><strong id="drive">备份目录</strong><small>直接写入</small></div></section>
+</div>
+<div class="lower"><section class="panel chart-panel"><div class="chart-head"><div><h2>传输节奏</h2><p>根据实际进度变化计算</p></div><div class="speed"><span id="speed">—</span><small>% / 分钟</small></div></div><div class="chart-body"><span class="chart-label top" id="chart-max">—</span><span class="chart-label bottom">0</span><svg class="chart-svg" viewBox="0 0 560 120" preserveAspectRatio="none" role="img" aria-labelledby="chart-title"><title id="chart-title">最近进度增速，单位为每分钟完成的百分比</title><defs><linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#91f9d0" stop-opacity=".17"/><stop offset="100%" stop-color="#91f9d0" stop-opacity="0"/></linearGradient></defs><path class="grid-line" d="M0 5H560M0 60H560M0 115H560"/><path id="graph-area" fill="url(#areaGradient)"/><path id="graph-line" class="graph-line"/></svg><div class="chart-empty" id="chart-empty">正在积累速度样本…</div></div><div class="chart-axis"><span>最近 3 分钟</span><span>现在</span></div></section>
+<section class="panel details"><h2>备份目的地</h2><p class="path-label">保存路径</p><div class="path-box" id="path">正在读取…</div><div class="detail-bottom"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/></svg>数据保留在本地</span><span id="encryption">加密状态待确认</span></div></section></div>
+<div class="stages" aria-label="备份阶段"><div class="stage" data-stage="0"><span class="stage-num">01</span>准备与扫描</div><div class="stage" data-stage="1"><span class="stage-num">02</span>传输数据</div><div class="stage" data-stage="2"><span class="stage-num">03</span>校验备份</div><div class="stage" data-stage="3"><span class="stage-num">04</span>备份完成</div></div>
 </main>
+<footer><div class="footer-status"><i class="dot"></i><span id="checked">等待最新状态</span></div><span>自动刷新 2 秒 · 关闭页面不会中断备份 · 请保持设备连接</span></footer>
+</div>
 <script>
+'use strict';
 const el=id=>document.getElementById(id);
-const labels={connecting:'正在连接手机',preparing:'正在准备，扫描手机文件',backing_up:'正在备份',cancelled:'备份已取消',verifying:'传输结束，正在校验',
-complete:'备份已完成，元数据校验通过',failed:'备份失败'};
-function duration(s){s=Math.max(0,Math.floor(s||0));return (s>=3600?Math.floor(s/3600)+' 小时 ':'')+
-Math.floor(s%3600/60)+' 分 '+s%60+' 秒';}
-let busy=false;
-async function update(){
- if(busy)return;busy=true;
- try{
-  const response=await fetch('/api/status',{cache:'no-store',signal:AbortSignal.timeout(5000)});
-  const s=await response.json();if(!response.ok)throw Error(s.error||'无法读取状态');
-  const p=Number(s.percent),valid=Number.isFinite(p);
-  el('percent').textContent=valid?p.toFixed(1)+'%':'—';
-  el('bar').value=valid?Math.min(100,Math.max(0,p)):0;
-  el('state').textContent=labels[s.state]||'状态未知';
-  el('state').className=['failed','cancelled'].includes(s.state)?'error':'';
-  el('elapsed').textContent=duration(s.elapsed_seconds);
-  el('encryption').textContent=s.encrypted===true?'已加密':s.encrypted===false?'不加密':'未提供';
-  el('remaining').textContent=s.remaining_seconds!=null?duration(s.remaining_seconds):
-    (s.state==='complete'?'已完成':'估算中…');
-  el('eta').textContent=s.estimated_completion_at?
-    new Date(s.estimated_completion_at*1000).toLocaleString('zh-CN'):'—';
-  el('estimate').textContent=s.estimate_basis||'进度样本不足';
-  el('updated').textContent=new Date(s.updated_at*1000).toLocaleTimeString('zh-CN');
-  el('path').textContent=s.path||'—';
-  el('notice').textContent=s.state==='failed'?(s.error||'请检查手机和硬盘连接。'):
-   (!['complete','failed','cancelled'].includes(s.state)&&s.age_seconds>90?
-   '进度数据已超过 90 秒未更新，请检查备份进程；当前比例可能已过时。':'');
-  el('checked').textContent='页面读取时间：'+new Date().toLocaleTimeString('zh-CN');
- }catch(e){el('notice').textContent='无法获取最新进度：'+e.message;
-  el('state').textContent='连接中断，显示数值可能已过时';}
- finally{busy=false;}
-}
-el('refresh').onclick=update;update();setInterval(update,2000);
-</script></html>
+const labels={connecting:'正在连接手机',preparing:'正在扫描待备份文件',backing_up:'正在传输手机数据',verifying:'数据传输结束，正在校验',complete:'备份完成，元数据校验通过',failed:'备份失败',cancelled:'备份已取消'};
+let busy=false,history=[],identity=null;
+function duration(seconds){const n=Math.max(0,Math.floor(seconds||0)),h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return (h?h+' 小时 ':'')+(m||h?m+' 分 ':s+' 秒');}
+function remaining(seconds){if(seconds==null)return '估算中<small>…</small>';let n=Math.max(0,Math.ceil(seconds/60));if(!n)return '即将完成';const h=Math.floor(n/60),m=n%60;return (h?h+'<small> 小时 </small>':'')+(m||!h?m+'<small> 分钟</small>':'');}
+function addSample(s){const key=String(s.path||'')+'|'+String(s.started||'');if(identity!==key){identity=key;history=[];try{const saved=JSON.parse(localStorage.getItem('iphone-usb-progress')||'null');if(saved&&saved.key===key&&Array.isArray(saved.samples))history=saved.samples.filter(v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite));}catch{}}
+const t=Number(s.updated_at),p=Number(s.percent);if(!Number.isFinite(t)||!Number.isFinite(p))return;if(history.length&&p<history.at(-1)[1])history=[];if(!history.length||t>history.at(-1)[0])history.push([t,p]);history=history.filter(v=>v[0]>=t-180).slice(-90);try{localStorage.setItem('iphone-usb-progress',JSON.stringify({key,samples:history}));}catch{}}
+function chart(s){addSample(s);const rates=[];for(let i=1;i<history.length;i++){const dt=history[i][0]-history[i-1][0],dp=history[i][1]-history[i-1][1];if(dt>0&&dp>=0)rates.push([history[i][0],60*dp/dt]);}
+const stale=s.age_seconds>90||['failed','cancelled'].includes(s.state);if(rates.length){const first=history[0],last=history.at(-1),avg=60*(last[1]-first[1])/(last[0]-first[0]);el('speed').textContent=stale?'—':avg.toFixed(2);const max=Math.max(.1,...rates.map(v=>v[1]))*1.2,now=Number(s.updated_at);el('chart-max').textContent=max.toFixed(1);const pts=rates.map(v=>[Math.max(0,Math.min(560,(v[0]-now+180)/180*560)),115-v[1]/max*110]);const path=pts.map((v,i)=>(i?'L':'M')+v[0].toFixed(1)+','+v[1].toFixed(1)).join(' ');el('graph-line').setAttribute('d',path);el('graph-area').setAttribute('d',path+' L'+pts.at(-1)[0].toFixed(1)+',120 L'+pts[0][0].toFixed(1)+',120 Z');el('chart-empty').hidden=rates.length>=2;el('chart-empty').style.display=rates.length>=2?'none':'grid';}else{el('speed').textContent='—';el('graph-line').setAttribute('d','');el('graph-area').setAttribute('d','');el('chart-max').textContent='—';el('chart-empty').style.display='grid';}}
+function render(s){const p=Number(s.percent),failed=['failed','cancelled'].includes(s.state),done=s.state==='complete',stale=!done&&!failed&&s.age_seconds>90;document.body.dataset.tone=failed?'error':stale?'stale':'normal';el('percent').textContent=Number.isFinite(p)?p.toFixed(1):'—';const offset=100-Math.min(100,Math.max(0,p||0));for(const id of ['ring','ring-glow'])el(id).setAttribute('stroke-dashoffset',String(offset));el('state').textContent=stale?'状态暂未更新':labels[s.state]||'状态未知';el('headline').textContent=done?'备份已完成':failed?'备份需要关注':s.state==='verifying'?'正在校验你的备份':'你的备份，正在进行';el('subtitle').textContent=done?'数据传输完成，备份元数据校验通过。':failed?'请检查连接与错误信息，当前任务尚未完成。':'数据直接存入你的备份目录，进度在这里实时呈现。';el('live-text').textContent=done?'COMPLETE':failed?'STOPPED':stale?'STALE':'LIVE';el('elapsed').textContent=duration(s.elapsed_seconds);el('mode').textContent=done?'完成并校验':s.state==='verifying'?'校验阶段':'完整本地备份';el('remaining').innerHTML=done?'已完成':failed?'已停止':remaining(s.remaining_seconds);el('eta').textContent=s.estimated_completion_at&&!failed?new Date(s.estimated_completion_at*1000).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}):'—';el('estimate').textContent=s.estimate_basis||'进度样本不足，暂无法估算。';el('path').textContent=s.path||'未提供';const parts=String(s.path||'').split('/').filter(Boolean);el('drive').textContent=parts[0]==='Volumes'&&parts[1]?parts[1]:'备份目录';el('encryption').textContent=s.encrypted===true?'已加密':s.encrypted===false?'不加密':'加密状态未提供';el('notice').textContent=failed?(s.error||'任务已停止，请确认设备和硬盘连接。'):stale?'进度数据已超过 90 秒未更新，当前比例可能已过时，请检查备份进程。':'';el('checked').textContent='数据更新于 '+new Date(s.updated_at*1000).toLocaleTimeString('zh-CN',{hour12:false})+' · 自动刷新中';const step=done?4:s.state==='verifying'?2:s.state==='backing_up'?1:0;for(const item of document.querySelectorAll('.stage')){const n=Number(item.dataset.stage);item.className='stage'+(n<step?' done':n===step?' active':'');}chart(s);}
+async function update(){if(busy)return;busy=true;el('refresh').disabled=true;try{const response=await fetch('/api/status',{cache:'no-store',signal:AbortSignal.timeout(5000)});const s=await response.json();if(!response.ok)throw Error(s.error||'无法读取状态');render(s);}catch(error){document.body.dataset.tone='stale';el('notice').textContent='无法获取最新进度：'+error.message;el('state').textContent='连接中断，显示数值可能已过时';el('live-text').textContent='OFFLINE';el('remaining').textContent='暂无法估算';el('eta').textContent='—';el('speed').textContent='—';el('checked').textContent='连接中断 · 每 2 秒重试';}finally{busy=false;el('refresh').disabled=false;}}
+el('refresh').addEventListener('click',update);update();setInterval(update,2000);
+</script>
+</body>
+</html>
