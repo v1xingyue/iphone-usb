@@ -1,0 +1,32 @@
+[project]
+name = "iphone-usb"
+version = "0.1.0"
+description = "USB iPhone diagnostics, local backups, disk audits and a live progress dashboard."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "v1xingyue", email = "qixingyue@gmail.com" }]
+dependencies = ["pymobiledevice3>=11.77.5,<12"]
+
+[project.urls]
+Repository = "https://github.com/v1xingyue/iphone-usb"
+Issues = "https://github.com/v1xingyue/iphone-usb/issues"
+
+[project.scripts]
+iphone-usb = "iphone_usb.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff>=0.11,<1"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
