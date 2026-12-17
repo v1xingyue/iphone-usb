@@ -9,14 +9,14 @@
 需要 macOS、[uv](https://docs.astral.sh/uv/) 和可传输数据的 USB 线。需要 Python 3.12 或更高版本，uv 可管理 Python。首版在 macOS 上验证；不声明支持 Windows。
 
 ```sh
-uv tool install --python 3.12 'git+https://github.com/v1xingyue/iphone-usb.git@v0.2.0'
+uv tool install --python 3.12 'git+https://github.com/v1xingyue/iphone-usb.git@v0.2.1'
 iphone-usb --help
 ```
 
 不安装，直接运行：
 
 ```sh
-uvx --python 3.12 --from 'git+https://github.com/v1xingyue/iphone-usb.git@v0.2.0' iphone-usb devices
+uvx --python 3.12 --from 'git+https://github.com/v1xingyue/iphone-usb.git@v0.2.1' iphone-usb devices
 ```
 
 ## 检测与连接

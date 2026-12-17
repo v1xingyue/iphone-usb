@@ -12,7 +12,7 @@ description: 使用 iphone-usb CLI，通过 USB 检测真实 iPhone 的基带与
 先检查 `command -v iphone-usb` 和 `iphone-usb --version`。缺少 CLI 时安装：
 
 ```sh
-uv tool install --python 3.12 'git+https://github.com/v1xingyue/iphone-usb.git@v0.2.0'
+uv tool install --python 3.12 'git+https://github.com/v1xingyue/iphone-usb.git@v0.2.1'
 iphone-usb devices
 iphone-usb --help
 ```
